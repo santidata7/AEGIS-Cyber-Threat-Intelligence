@@ -1,3 +1,4 @@
+![Portada de AEGIS](aegis-portada.png)
 # 🛡️ AEGIS | Cyber Threat Intelligence Platform
 
 ### Automated Threat Intelligence powered by n8n & Local AI
