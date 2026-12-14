@@ -1,615 +1,294 @@
 <img width="2560" height="1280" alt="aegis-portada" src="https://github.com/user-attachments/assets/0e755c42-1312-463d-bd8c-024697459f96" />
 
-# 🛡️ AEGIS | Cyber Threat Intelligence Platform
+# 🛡️ AEGIS | Plataforma de Inteligencia de Ciberamenazas
 
-### Automated Threat Intelligence powered by n8n & Local AI
+**Vigilancia automatizada de fuentes abiertas, clasificación por reglas e inteligencia artificial local.**
 
-**AEGIS** es una plataforma de inteligencia de ciberamenazas
-que automatiza la recopilación, clasificación, análisis y
-distribución de noticias de seguridad informática.
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.0-087EA4)](#) [![Estado](https://img.shields.io/badge/estado-prototipo%20funcional-F59E0B)](#) [![n8n](https://img.shields.io/badge/orquestaci%C3%B3n-n8n-EA4B71)](#)
 
-El sistema combina automatización de procesos, inteligencia
-artificial local e ingeniería de datos para transformar
-información procedente de múltiples fuentes en alertas,
-visualizaciones e informes ejecutivos.
+**AEGIS** recopila noticias de ciberseguridad, identifica empresas y posibles amenazas, enriquece la información mediante un modelo de lenguaje local y transforma los resultados en registros estructurados, alertas, visualizaciones e informes PDF.
 
-**Desarrollado por:** Santiago Rodríguez Zaraza
-
+**Autor y desarrollador:** Santiago Rodríguez Zaraza  
 **Versión:** 1.0  
-**Tipo:** Proyecto personal de ingeniería de datos y automatización  
-**Estado:** Prototipo funcional con validaciones pendientes
+**Ámbito:** Ingeniería de datos, automatización e IA aplicada  
+**Estado:** Prototipo funcional. La deduplicación de Telegram y la operación programada sostenida requieren validación.
+
+> **AEGIS no es un sistema de detección en tiempo real de ataques en redes ni sustituye a un analista de seguridad.** Trabaja con noticias y avisos publicados en fuentes abiertas.
+
+## 🎬 Demostración y documentación
+
+### [▶️ Ver la demostración completa de AEGIS en YouTube](https://youtu.be/54LOw-Z7WWQ)
+
+**Duración:** 6 min 48 s. El vídeo presenta el proyecto y su funcionamiento.
+
+- **Presentación del vídeo:** [`Video de AEGIS.pdf`](Video%20de%20AEGIS.pdf)
+- **Informe técnico:** [`AEGIS_Informe_Tecnico.pdf`](AEGIS_Informe_Tecnico.pdf)
+
+> Los enlaces a PDF anteriores presuponen que los archivos están en la raíz del repositorio. Si los has guardado en `docs/`, añade `docs/` al comienzo de la ruta.
 
 ---
 
-## 📌 1. Descripción del proyecto
+## 📌 1. El problema y la solución
 
-Los profesionales de ciberseguridad deben revisar continuamente
-numerosas fuentes de información para identificar vulnerabilidades,
-ataques y amenazas emergentes.
+La información sobre vulnerabilidades, incidentes y campañas de ataque se publica en numerosos medios. Revisar manualmente las fuentes, comparar titulares y priorizar noticias requiere tiempo y puede producir omisiones.
 
-Este proceso puede resultar repetitivo y consumir tiempo.
+AEGIS propone una cadena automatizada que:
 
-AEGIS aborda este problema mediante una arquitectura automatizada
-que permite:
-
-- Recopilar noticias de fuentes RSS especializadas.
-- Identificar empresas y tecnologías mencionadas.
-- Clasificar noticias según su nivel de riesgo.
-- Enriquecer la información utilizando inteligencia artificial.
-- Generar resúmenes ejecutivos.
-- Almacenar los resultados de manera estructurada.
-- Visualizar tendencias mediante un dashboard.
-- Generar informes profesionales en PDF.
-- Distribuir reportes automáticamente por correo electrónico.
-
-El proyecto está diseñado como una demostración práctica
-de integración de tecnologías y automatización de procesos.
-
----
+1. Consulta **seis fuentes RSS**.
+2. Combina, filtra y normaliza las noticias.
+3. Identifica empresas y asigna un **riesgo preliminar por reglas JavaScript**.
+4. Usa **Ollama** para generar un análisis contextual estructurado.
+5. Guarda resultados en **Google Sheets**.
+6. Presenta indicadores en **Looker Studio**.
+7. Envía alertas prioritarias mediante **Telegram**, con deduplicación todavía en validación.
+8. Genera un **informe PDF** mediante HTML y Gotenberg y lo envía por **Gmail**.
 
 ## 🎯 2. Objetivos
 
-### Objetivo principal
+**Objetivo principal:** desarrollar un prototipo reproducible de inteligencia de ciberamenazas basado en fuentes abiertas, automatización de bajo coste e inferencia local.
 
-Desarrollar un sistema automatizado de inteligencia de
-ciberamenazas capaz de recopilar, procesar y presentar
-información relevante mediante herramientas accesibles
-e inteligencia artificial local.
+**Objetivos específicos:**
 
-### Objetivos específicos
+- Integrar ingesta RSS, normalización y almacenamiento tabular.
+- Comparar una señal de riesgo explicable por reglas con una evaluación contextual de IA.
+- Producir salidas JSON consistentes, resúmenes e indicadores.
+- Desacoplar alertas, informes y tratamiento de errores.
+- Identificar y documentar errores de clasificación, duplicados y limitaciones operativas.
 
-1. Automatizar la recopilación de noticias de ciberseguridad.
-2. Normalizar información procedente de distintas fuentes.
-3. Implementar clasificación basada en reglas.
-4. Integrar un modelo de lenguaje ejecutado localmente.
-5. Generar información estructurada mediante JSON.
-6. Almacenar los resultados para su análisis posterior.
-7. Construir visualizaciones de riesgos y amenazas.
-8. Automatizar la elaboración de informes PDF.
-9. Implementar mecanismos de gestión de errores.
-10. Documentar las limitaciones y oportunidades de mejora.
+## 🏗️ 3. Arquitectura
 
----
+AEGIS está organizado en **tres workflows de n8n**:
 
-## 🏗️ 3. Arquitectura del sistema
+| Workflow | Función | Componentes principales |
+|---|---|---|
+| **Strategic Intelligence Platform** | Ingesta, clasificación, enriquecimiento, almacenamiento y alertas | RSS, JavaScript, Ollama, Google Sheets, Telegram |
+| **Reporte PDF por Gmail** | Composición y distribución de informes | Schedule Trigger, Sheets, JavaScript, Gotenberg, Gmail |
+| **Error Handler** | Notificación de errores del workflow principal | Error Trigger, Telegram |
 
-AEGIS utiliza tres workflows independientes desarrollados
-en n8n.
+### 3.1 Pipeline de noticias
 
-### Workflow 1: Strategic Intelligence Platform
+1. **Schedule Trigger:** inicia la consulta programada.
+2. **RSS + Merge:** recupera y reúne titulares de las fuentes.
+3. **Filter + Edit Fields + JavaScript:** selecciona entidades, normaliza campos y asigna riesgo preliminar.
+4. **Rama de IA:** procesa noticias con Basic LLM Chain, Ollama, Structured Output Parser y Auto-fixing Output Parser.
+5. **Google Sheets:** almacena o actualiza registros utilizando el enlace como referencia.
+6. **Rama de alertas:** filtra riesgos altos y críticos, normaliza enlaces y aplica controles de duplicación antes de Telegram.
 
-Responsable de recopilar, procesar y clasificar noticias.
+Las alertas rápidas se basan en la señal por reglas; el análisis de IA añade contexto para el repositorio y los informes.
 
-```text
-Fuentes RSS
-    |
-    v
-Schedule Trigger
-    |
-    v
-Lectura y combinación de noticias
-    |
-    v
-Filtrado y normalización
-    |
-    v
-Clasificación mediante JavaScript
-    |
-    +--------------------------+
-    |                          |
-    v                          v
-Análisis con Ollama       Alertas prioritarias
-    |                          |
-    v                          v
-Validación JSON           Deduplicación
-    |                          |
-    v                          v
-Google Sheets             Telegram
-```
+### 3.2 Workflow de reportes
 
-La rama de inteligencia artificial enriquece las noticias,
-mientras que la rama de alertas permite identificar
-rápidamente registros prioritarios.
-
-### Workflow 2: Automated PDF Reporting
-
-Responsable de elaborar y distribuir informes ejecutivos.
-
-```text
-Schedule Trigger
-       |
-       v
-Google Sheets
-       |
-       v
-JavaScript
-Generación de HTML
-       |
-       v
-Convert to File
-       |
-       v
-Gotenberg
-HTML → PDF
-       |
-       v
-Gmail
-```
-
-Este workflow funciona de manera independiente del
-procesamiento de noticias.
-
-### Workflow 3: Error Handler
-
-Responsable de gestionar errores del workflow principal.
-
-```text
-Error Trigger
-      |
-      v
-Identificación del error
-      |
-      v
-Notificación por Telegram
-```
-
-Esta separación facilita el mantenimiento y la
-identificación de problemas.
-
----
-
-## 🧰 4. Tecnologías utilizadas
-
-| Tecnología | Función |
+| Paso | Operación |
 |---|---|
-| n8n Community | Orquestación de workflows |
-| Docker | Ejecución de servicios en contenedores |
-| Ollama | Ejecución local de modelos de lenguaje |
-| llama3.2 | Análisis de noticias mediante IA |
-| JavaScript | Transformación y clasificación de datos |
-| RSS | Recopilación de noticias |
-| Google Sheets | Almacenamiento estructurado |
-| Looker Studio | Visualización de información |
-| Telegram Bot API | Notificaciones y alertas |
-| Gotenberg | Conversión de HTML a PDF |
-| Gmail API | Distribución de informes |
-| Google Cloud | Autenticación OAuth2 e integración de APIs |
-| JSON | Intercambio de información estructurada |
+| 1 | Activador programado |
+| 2 | Lectura de filas de Google Sheets |
+| 3 | JavaScript calcula KPI y construye HTML/CSS |
+| 4 | Convert to File produce `index.html` |
+| 5 | Gotenberg convierte el HTML a PDF |
+| 6 | Gmail envía el PDF adjunto |
 
----
+El workflow de reportes lee los datos ya consolidados, sin volver a ejecutar el análisis de noticias.
 
-## 🌐 5. Fuentes de información
+### 3.3 Gestión de errores
 
-AEGIS utiliza seis fuentes RSS:
+El tercer workflow recibe eventos de error del principal y prepara una notificación de diagnóstico por Telegram. La cobertura del workflow de reportes debe comprobarse por separado.
 
-1. CISA Advisories
-2. The Hacker News
-3. SecurityWeek
-4. BleepingComputer
-5. SANS Internet Storm Center
-6. Xataka
+## 🧰 4. Pila tecnológica
 
-Las fuentes proporcionan información sobre:
-
-- Vulnerabilidades de seguridad.
-- Ataques informáticos.
-- Malware y ransomware.
-- Incidentes de seguridad.
-- Actualizaciones y parches.
-- Noticias relevantes del sector tecnológico.
-
-La información recopilada conserva referencias
-a sus fuentes originales.
-
----
-
-## 🤖 6. Inteligencia artificial local
-
-AEGIS incorpora Ollama para enriquecer las noticias
-mediante un modelo de lenguaje ejecutado localmente.
-
-El análisis utiliza información como:
-
-- Título de la noticia.
-- Descripción disponible.
-- Empresa detectada.
-- Riesgo preliminar.
-- Fuente de publicación.
-
-### Información generada
-
-El modelo produce seis campos:
-
-| Campo | Descripción |
+| Herramienta | Papel en el sistema |
 |---|---|
-| resumen_ejecutivo | Síntesis de la noticia |
-| tipo_amenaza | Categoría de amenaza |
-| severidad_ia | Puntuación entre 0 y 100 |
-| impacto_probable | Posibles consecuencias |
-| accion_recomendada | Medida defensiva sugerida |
-| justificacion | Explicación de la severidad |
+| **n8n Community** | Orquestación y programación de procesos |
+| **Docker** | Ejecución local de n8n y Gotenberg |
+| **Ollama / llama3.2** | Inferencia local para enriquecer noticias |
+| **JavaScript** | Reglas, transformación de datos y generación de HTML |
+| **RSS** | Ingesta de información pública |
+| **Google Sheets** | Persistencia estructurada |
+| **Looker Studio** | Dashboard de indicadores |
+| **Telegram Bot API** | Alertas y notificaciones de errores |
+| **Gotenberg / Chromium** | Renderizado de HTML a PDF |
+| **Gmail API / Google Cloud OAuth2** | Distribución y autenticación |
+| **JSON** | Contrato de salida del análisis |
 
-### Ejemplo de salida
+## 🌐 5. Fuentes RSS
+
+- **CISA Advisories**
+- **The Hacker News**
+- **SecurityWeek**
+- **BleepingComputer**
+- **SANS Internet Storm Center**
+- **Xataka**
+
+Las fuentes pueden publicar información sobre vulnerabilidades, incidentes, malware, parches y novedades tecnológicas. **AEGIS conserva el enlace de origen** para consulta y verificación. Una noticia publicada no constituye por sí sola una amenaza confirmada para una organización concreta.
+
+## 🤖 6. Análisis con IA local
+
+El modelo recibe, cuando están disponibles, el título, descripción, empresa detectada, riesgo preliminar y fuente. La salida esperada incluye:
+
+| Campo JSON | Descripción |
+|---|---|
+| `resumen_ejecutivo` | Síntesis de la noticia |
+| `tipo_amenaza` | Categoría principal |
+| `severidad_ia` | Puntuación de 0 a 100 |
+| `impacto_probable` | Consecuencias posibles |
+| `accion_recomendada` | Medida defensiva sugerida |
+| `justificacion` | Motivo de la puntuación |
+
+**Ejemplo ilustrativo, no resultado de una ejecución:**
 
 ```json
 {
-  "resumen_ejecutivo": "Se ha identificado una vulnerabilidad que podría afectar a determinados sistemas.",
+  "resumen_ejecutivo": "Se informa de una vulnerabilidad que podría afectar a determinados sistemas.",
   "tipo_amenaza": "Vulnerabilidad de software",
   "severidad_ia": 85,
-  "impacto_probable": "Posible compromiso de sistemas afectados.",
-  "accion_recomendada": "Consultar las recomendaciones oficiales del fabricante.",
-  "justificacion": "La vulnerabilidad podría representar un riesgo elevado."
+  "impacto_probable": "Posible exposición de sistemas afectados.",
+  "accion_recomendada": "Consultar los avisos oficiales del fabricante.",
+  "justificacion": "El titular describe un problema potencialmente grave."
 }
 ```
 
-**Nota:** este JSON es ilustrativo.
-
-### Procesamiento estructurado
-
-La integración utiliza:
-
-- Basic LLM Chain.
-- Structured Output Parser.
-- Auto-fixing Output Parser.
-
-Estos componentes permiten solicitar información
-estructurada y tratar respuestas que no respetan
-el formato esperado.
-
-### Limitaciones de la IA
-
-Las clasificaciones y recomendaciones generadas
-por el modelo pueden contener errores.
-
-Por ello, AEGIS no sustituye el análisis profesional
-ni la verificación de información oficial.
-
----
+El análisis se estructura mediante **Basic LLM Chain**, **Structured Output Parser** y **Auto-fixing Output Parser**. Las respuestas pueden contener errores o contradicciones y requieren revisión antes de tomar decisiones de seguridad.
 
 ## 🧠 7. Metodología de clasificación
 
-AEGIS utiliza dos mecanismos complementarios.
+AEGIS utiliza **dos señales complementarias**:
 
-### Clasificación basada en reglas
+| Criterio | Reglas JavaScript | Modelo local |
+|---|---|---|
+| Resultado | Riesgo: Crítico, Alto, Medio o Bajo | Severidad: 0-100 y explicación |
+| Ventaja | Rapidez y trazabilidad de palabras clave | Contexto y síntesis en lenguaje natural |
+| Limitación | Falsos positivos, omisiones y coincidencias literales | Alucinaciones, inconsistencias y puntuaciones no calibradas |
+| Uso principal | Priorización rápida y alertas | Enriquecimiento de registros e informes |
 
-Implementada mediante JavaScript.
-
-Permite identificar:
-
-- Empresas mencionadas.
-- Términos asociados a amenazas.
-- Indicadores de gravedad.
-- Categorías preliminares de riesgo.
-
-Los niveles utilizados son:
-
-- Crítico
-- Alto
-- Medio
-- Bajo
-
-### Clasificación mediante IA
-
-Ollama proporciona una evaluación adicional de severidad
-entre 0 y 100.
-
-La combinación permite comparar la clasificación
-determinista con el análisis contextual del modelo.
-
-Las discrepancias entre ambos mecanismos constituyen
-una oportunidad de evaluación y mejora.
-
----
+La discrepancia entre ambas señales se documenta como un hallazgo que debe investigarse, no como prueba automática de que una de ellas es correcta.
 
 ## 💾 8. Modelo de datos
 
-Los resultados se almacenan en Google Sheets.
+Google Sheets almacena **12 campos principales**:
 
-Cada registro contiene doce campos principales:
-
-| Campo | Descripción |
+| Origen | Campos |
 |---|---|
-| titulo | Título original |
-| enlace | URL de la noticia |
-| empresa_detectada | Empresa identificada |
-| riesgo | Clasificación por reglas |
-| fuente | Medio de origen |
-| fecha | Fecha de publicación |
-| resumen_ejecutivo | Resumen generado por IA |
-| tipo_amenaza | Categoría identificada |
-| severidad_ia | Puntuación de severidad |
-| impacto_probable | Posibles consecuencias |
-| accion_recomendada | Recomendación generada |
-| justificacion | Explicación del análisis |
+| RSS | `titulo`, `enlace`, `fecha` |
+| Reglas / normalización | `empresa_detectada`, `riesgo`, `fuente` |
+| IA | `resumen_ejecutivo`, `tipo_amenaza`, `severidad_ia`, `impacto_probable`, `accion_recomendada`, `justificacion` |
 
-El enlace se utiliza como identificador para
-las operaciones de actualización e inserción.
+El enlace funciona como referencia para la actualización o inserción de registros. La deduplicación de alertas es un control adicional y su idempotencia aún no está demostrada.
 
----
+## 📊 9. Dashboard e informes
 
-## 📊 9. Dashboard de inteligencia
+### Looker Studio
 
-AEGIS incorpora un dashboard desarrollado en Looker Studio.
+El dashboard incorpora un indicador de recuento y cuatro visualizaciones:
 
-El dashboard presenta cuatro visualizaciones:
+- Noticias por fuente.
+- Empresas mencionadas y distribución por riesgo.
+- Proporción de niveles de riesgo.
+- Tipos de amenaza más frecuentes.
 
-1. Noticias por empresa.
-2. Distribución por nivel de riesgo.
-3. Noticias por fuente.
-4. Tipos de amenaza identificados.
+### Informe PDF
 
-Estas visualizaciones permiten explorar la información
-almacenada sin consultar directamente la hoja de cálculo.
+El documento generado por el segundo workflow incluye:
 
-### Dashboard
-
-![AEGIS Dashboard](images/dashboard.png)
-
----
-
-## 📄 10. Generación automática de informes
-
-AEGIS incorpora un workflow independiente para
-elaborar informes ejecutivos en PDF.
-
-### Proceso
-
-1. Recuperar registros desde Google Sheets.
-2. Calcular indicadores generales.
-3. Ordenar noticias por prioridad.
-4. Construir un documento HTML con JavaScript.
-5. Convertir HTML a PDF mediante Gotenberg.
-6. Enviar el documento como adjunto por Gmail.
-
-### Contenido del informe
-
-- Fecha de generación.
-- Número de noticias analizadas.
-- Cantidad de riesgos críticos.
-- Cantidad de riesgos altos.
+- Fecha de generación y recuento de noticias.
+- KPI de riesgos críticos y altos.
 - Empresas con mayor actividad.
-- Noticias clasificadas.
-- Resúmenes ejecutivos.
-- Posibles impactos.
-- Acciones recomendadas.
-- Enlaces a las fuentes.
+- Fichas por noticia con fuente, título, riesgo, severidad IA, resumen, impacto, acción recomendada y enlace.
 
-El workflow está diseñado para ejecutarse mediante
-un activador programado.
+El envío está diseñado para una programación diaria. La ejecución desatendida depende de que el equipo local, n8n y Gotenberg estén disponibles.
 
-La disponibilidad del equipo local y los contenedores
-es necesaria para ejecutar esta automatización.
+## 📈 10. Resultados de una ejecución documentada
 
----
-
-## 📈 11. Resultados experimentales
-
-Durante una ejecución documentada del proyecto
-se obtuvieron los siguientes resultados:
+**Muestra del informe técnico, no métricas acumuladas de producción:**
 
 | Indicador | Resultado |
 |---|---:|
-| Noticias analizadas | 27 |
-| Riesgo crítico | 4 |
-| Riesgo alto | 8 |
-| Riesgo medio | 5 |
-| Riesgo bajo | 10 |
-| Noticias con severidad IA ≥ 90 | 13 |
-| Fuentes RSS configuradas | 6 |
-| Workflows desarrollados | 3 |
-| Nodos n8n documentados | 33 |
+| Noticias analizadas | **27** |
+| Riesgo crítico | **4** |
+| Riesgo alto | **8** |
+| Riesgo medio | **5** |
+| Riesgo bajo | **10** |
+| Severidad IA ≥ 90 | **13** |
+| Fuentes RSS configuradas | **6** |
+| Workflows | **3** |
+| Nodos documentados | **33** |
 
-Estos valores corresponden a una muestra de prueba
-y no representan estadísticas acumuladas de producción.
+**Aprendizajes relevantes:**
 
-### Hallazgos
+- Se observaron diferencias entre la clasificación por reglas y la severidad de IA.
+- Algunas noticias de escasa relevancia atravesaron los filtros.
+- Algunas recomendaciones de IA necesitaron comprobación contra fuentes oficiales.
+- Se observaron alertas repetidas en Telegram durante las pruebas.
 
-Durante el análisis se identificaron:
+## ⚠️ 11. Limitaciones y estado de validación
 
-- Diferencias entre reglas y clasificación de IA.
-- Noticias poco relevantes que superaban determinados filtros.
-- Recomendaciones generadas que requerían verificación.
-- Problemas de deduplicación en las alertas de Telegram.
+- **Telegram:** existen controles de deduplicación, pero se observaron duplicados y no se ha validado definitivamente la idempotencia.
+- **IA:** el modelo puede producir errores, puntuaciones inconsistentes o recomendaciones contradictorias.
+- **Cobertura:** solo se consultan las fuentes y entidades configuradas; no es una plataforma completa de inteligencia de amenazas.
+- **Infraestructura:** la ejecución local no garantiza disponibilidad 24/7.
+- **Programación:** debe comprobarse el historial de ejecuciones automáticas de la versión publicada.
+- **Evaluación:** falta un conjunto etiquetado y una medición formal de calidad del modelo.
 
-Estos resultados permiten identificar oportunidades
-concretas de mejora.
+## 🔐 12. Seguridad y publicación responsable
 
----
+- Inferencia del modelo en local.
+- Credenciales gestionadas mediante n8n y OAuth2.
+- No incluir en el repositorio tokens, contraseñas, secretos OAuth, identificadores de chat, datos personales ni cabeceras privadas.
+- Revisar y anonimizar los exports JSON antes de publicarlos.
+- Mantener atribución y enlaces a las noticias originales.
 
-## ⚠️ 12. Limitaciones conocidas
+## 🚀 13. Reproducción conceptual
 
-AEGIS es un prototipo funcional y no una plataforma
-certificada de seguridad empresarial.
+**Requisitos:** Docker, n8n Community, Ollama y modelo compatible, Gotenberg, acceso a Google Sheets/Gmail, OAuth2 y un bot de Telegram si se desean alertas.
 
-### Deduplicación de Telegram
+1. Preparar la infraestructura local.
+2. Importar los workflows exportados y revisados.
+3. Crear las credenciales propias en n8n.
+4. Configurar RSS, entidades vigiladas y hoja de datos.
+5. Verificar la conectividad de Ollama y el formato JSON.
+6. Probar Google Sheets, conversión HTML-PDF y Gmail con datos controlados.
+7. Revisar alertas, duplicados y errores antes de activar las programaciones.
 
-Durante las pruebas se observaron mensajes repetidos.
+> Esta es una guía de alto nivel, no una instalación de un solo comando. Las rutas, credenciales y parámetros deben adaptarse a cada entorno. Los JSON de workflows se incorporarán cuando estén revisados y anonimizados.
 
-Aunque se implementaron mecanismos de normalización
-y deduplicación, su comportamiento todavía requiere
-validación mediante ejecuciones repetidas.
+## 🗂️ 14. Contenido del repositorio
 
-### Calidad del análisis de IA
+**Material ya preparado para la presentación:**
 
-El modelo puede producir clasificaciones inconsistentes
-o recomendaciones que necesiten revisión.
+- `README.md`: descripción y documentación de alto nivel.
+- `AEGIS_Informe_Tecnico.pdf`: informe de arquitectura y resultados.
+- `Video de AEGIS.pdf`: tarjeta de presentación con enlace/QR a la demostración.
+- [Vídeo demostrativo de AEGIS](https://youtu.be/54LOw-Z7WWQ).
 
-### Disponibilidad
+**Material previsto para completar la reproducibilidad, cuando se publique:**
 
-El sistema utiliza infraestructura local.
+- `workflows/aegis-main.json`
+- `workflows/aegis-pdf-report.json`
+- `workflows/aegis-error-handler.json`
+- `images/architecture.png`, `images/dashboard.png`, `images/workflow-main.png`
+- `examples/sample-output.json`
 
-Las ejecuciones automáticas dependen de la disponibilidad
-de los servicios necesarios.
+No se presupone que los archivos previstos ya existan en GitHub.
 
-### Cobertura de fuentes
+## 🛣️ 15. Hoja de ruta
 
-AEGIS analiza las fuentes RSS configuradas.
+- [ ] Validar la deduplicación de Telegram en ejecuciones repetidas.
+- [ ] Verificar la entrega programada del PDF.
+- [ ] Evaluar la precisión y consistencia de la IA con ejemplos etiquetados.
+- [ ] Reducir noticias irrelevantes y mejorar la detección de empresas.
+- [ ] Revisar la cobertura del gestor de errores.
+- [ ] Publicar exports JSON seguros y capturas de arquitectura.
+- [ ] Documentar una instalación reproducible y alternativas de despliegue permanente.
 
-No pretende cubrir todas las amenazas existentes
-ni sustituir plataformas especializadas de inteligencia.
+## 👨‍💻 16. Autor
 
-### Evaluación pendiente
+**Santiago Rodríguez Zaraza**  
+Estudiante de Ciencia de Datos en el **Politécnico Grancolombiano** y participante del **Bootcamp de Data Science de TripleTen**.
 
-La precisión de las clasificaciones todavía debe
-evaluarse formalmente mediante datos etiquetados.
+Proyecto personal centrado en ingeniería de datos, automatización, inteligencia artificial aplicada, visualización e integración de sistemas.
 
----
+## 📜 17. Créditos
 
-## 🔐 13. Seguridad y privacidad
-
-El proyecto utiliza:
-
-- Inferencia de IA local.
-- Credenciales administradas desde n8n.
-- Autenticación OAuth2 para servicios de Google.
-- Separación de workflows por responsabilidad.
-- Referencias a fuentes originales.
-
-Los archivos compartidos públicamente deben excluir:
-
-- Tokens.
-- Contraseñas.
-- Secretos OAuth.
-- Identificadores privados.
-- Datos personales.
-- Información sensible de configuración.
-
-Los workflows publicados en este repositorio
-deben revisarse y anonimizarse previamente.
-
----
-
-## 🚀 14. Reproducción del proyecto
-
-### Requisitos
-
-- Docker Desktop o Docker Engine.
-- n8n Community.
-- Ollama.
-- Modelo de lenguaje compatible.
-- Gotenberg.
-- Cuenta de Google con acceso a Sheets y Gmail.
-- Credenciales OAuth2 configuradas.
-- Bot de Telegram para las notificaciones.
-
-### Configuración general
-
-1. Preparar los servicios locales.
-2. Importar los workflows de n8n.
-3. Configurar las credenciales necesarias.
-4. Seleccionar las fuentes RSS.
-5. Configurar la hoja de Google Sheets.
-6. Comprobar la conexión con Ollama.
-7. Verificar la generación de PDF con Gotenberg.
-8. Configurar los destinatarios autorizados.
-9. Ejecutar pruebas controladas.
-10. Publicar los workflows programados.
-
-La reproducción exacta requiere adaptar credenciales,
-identificadores y rutas al entorno de cada usuario.
+AEGIS integra tecnologías y servicios de terceros. Las marcas y los contenidos de las noticias pertenecen a sus respectivos titulares. El sistema procesa información pública y conserva enlaces a las fuentes originales.
 
 ---
 
-## 🗂️ 15. Organización del repositorio
-
-```text
-AEGIS-Cyber-Threat-Intelligence/
-│
-├── README.md
-│
-├── workflows/
-│   ├── aegis-main.json
-│   ├── aegis-pdf-report.json
-│   └── aegis-error-handler.json
-│
-├── docs/
-│   ├── AEGIS_Informe_Tecnico.pdf
-│   ├── architecture.md
-│   ├── methodology.md
-│   └── limitations.md
-│
-├── images/
-│   ├── architecture.png
-│   ├── dashboard.png
-│   ├── pdf-report.png
-│   └── workflow-main.png
-│
-└── examples/
-    └── sample-output.json
-```
-
-Los archivos se incorporarán progresivamente,
-después de revisar su contenido.
-
----
-
-## 🛣️ 16. Próximas mejoras
-
-- [ ] Validar definitivamente la deduplicación de Telegram.
-- [ ] Evaluar la precisión de las clasificaciones de IA.
-- [ ] Mejorar la identificación de empresas.
-- [ ] Reducir noticias irrelevantes.
-- [ ] Implementar controles adicionales de calidad.
-- [ ] Validar la entrega programada de informes.
-- [ ] Mejorar la observabilidad del workflow de reportes.
-- [ ] Incorporar indicadores adicionales de amenazas.
-- [ ] Evaluar alternativas de despliegue permanente.
-
----
-
-## 👨‍💻 17. Autor
-
-### Santiago Rodríguez Zaraza
-
-Estudiante de Ciencia de Datos en el
-Politécnico Grancolombiano y participante del
-Bootcamp de Data Science de TripleTen.
-
-Interesado en:
-
-- Ciencia de Datos.
-- Inteligencia Artificial.
-- Ingeniería de Datos.
-- Automatización.
-- Machine Learning.
-- Integración de sistemas.
-
-**Proyecto diseñado y desarrollado como parte
-de un portafolio profesional.**
-
----
-
-## 📚 18. Documentación
-
-La documentación técnica completa se encuentra en:
-
-`docs/AEGIS_Informe_Tecnico.pdf`
-
-Incluye:
-
-- Arquitectura detallada.
-- Explicación de los workflows.
-- Metodología de clasificación.
-- Resultados experimentales.
-- Análisis crítico.
-- Inventario de nodos.
-- Limitaciones.
-- Próximas mejoras.
-
----
-
-## 📜 19. Créditos
-
-AEGIS utiliza herramientas y servicios de terceros,
-cuyas marcas pertenecen a sus respectivos titulares.
-
-Las noticias utilizadas pertenecen a sus fuentes
-originales y se incluyen con fines de análisis
-y demostración técnica.
-
----
-
-### 🛡️ AEGIS Cyber Threat Intelligence
-
-**Transformando información de ciberseguridad en
-inteligencia estructurada mediante automatización e IA local.**
+**🛡️ AEGIS | Transformando noticias de ciberseguridad en información estructurada mediante automatización e IA local.**
